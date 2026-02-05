@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ProFit Ultra Elite | Djordje Dashing</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Montserrat:wght@400;700;900&display=swap');
+        
+        :root { --neon: #42d1f5; --dark: #0d0f14; --card: #1a1d24; --accent: #fbc02d; }
+        body { background-color: var(--dark); color: white; font-family: 'Montserrat', sans-serif; margin: 0; }
+        .orbitron { font-family: 'Orbitron', sans-serif; }
+        
+        /* Glavni kontejner aplikacije */
+        .app-shell { max-width: 450px; margin: 0 auto; min-height: 100vh; background: #0d0f14; padding: 20px; }
+
+        /* Kartice identične slici */
+        .stat-card { background: var(--card); border-radius: 20px; border-left: 3px solid transparent; transition: 0.3s; padding: 20px; position: relative; }
+        .stat-card.active-border { border-left-color: var(--accent); }
+        .stat-card.blue-border { border-left-color: var(--neon); }
+
+        /* Hero sekcija sa tvojom slikom */
+        .hero-section {
+            width: 100%; height: 280px; border-radius: 25px;
+            position: relative; overflow: hidden;
+            border: 2px solid var(--neon);
+            box-shadow: 0 0 20px rgba(66, 209, 245, 0.2);
+            background: #000;
+        }
+        .hero-img { width: 100%; height: 100%; object-fit: cover; }
+        .hero-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.9)); padding: 20px; }
+
+        /* Lista vežbi */
+        .exercise-item { background: #f5f5f5; color: #1a1d24; border-radius: 20px; padding: 15px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; position: relative; overflow: hidden; }
+        .exercise-item img { width: 65px; height: 65px; border-radius: 15px; object-fit: cover; }
+        .locked { filter: grayscale(1) opacity(0.5); pointer-events: none; }
+        .lock-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #000; font-size: 24px; z-index: 10; }
+
+        /* Tajmer Krug */
+        .timer-circle {
+            width: 200px; height: 200px; border-radius: 50%;
+            background: conic-gradient(var(--neon) var(--p, 0deg), #2a2e38 0deg);
+            display: flex; align-items: center; justify-content: center;
+            position: relative; transition: --p 0.1s linear;
+        }
+        .timer-circle::after { content: ""; position: absolute; width: 180px; height: 180px; background: #1a1d24; border-radius: 50%; }
+        
+        @property --p { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+        .btn-premium { background: var(--accent); color: black; font-weight: 900; padding: 8px 20px; border-radius: 50px; font-size: 12px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="app-shell">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-2xl font-black orbitron italic text-[#42d1f5]">PRO<span class="text-white">FIT</span></h1>
+            <div onclick="window.location.href='https://www.paypal.com/paypalme/DjordjePopovic119/30'" class="btn-premium">Premium</div>
+        </div>
+
+        <div class="hero-section mb-6">
+            <img src="https://r.jina.ai/i/9becc80530704443834df6b666d66e7f" class="hero-img">
+            <div class="hero-overlay">
+                <p class="text-[#42d1f5] font-bold text-[10px] uppercase tracking-widest">Elite Personal Trainer</p>
+                <h2 class="text-2xl font-black italic">Djordje Dashing</h2>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mb-8">
+            <div class="stat-card active-border">
+                <p class="text-[10px] text-gray-500 font-bold uppercase mb-2">Stat Kcal</p>
+                <p id="ui-kcal" class="text-2xl font-black orbitron text-amber-400">0</p>
+                <p class="text-[10px] text-gray-500 mt-1 font-bold">+25 KCAL</p>
+            </div>
+            <div class="stat-card blue-border">
+                <p class="text-[10px] text-gray-400 font-bold uppercase mb-2">Vezbe</p>
+                <p id="ui-count" class="text-2xl font-black orbitron">0</p>
+                <p id="ui-level" class="text-[10px] text-gray-500 mt-1 font-bold">LEVEL 1</p>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-[11px] font-black uppercase text-gray-500 tracking-[3px]">33 Današnji program</h3>
+            <button onclick="unlockPrompt()" class="text-[10px] text-[#42d1f5] font-bold border border-[#42d1f5] px-3 py-1 rounded-lg">AKTIVIRAJ KOD</button>
+        </div>
+
+        <div id="exercise-list" class="space-y-4">
+            <div onclick="openEx('Sklekovi', 25)" class="exercise-item active:scale-95 transition cursor-pointer">
+                <div class="flex items-center space-x-4">
+                    <img src="https://media.giphy.com/media/3o7TKuylOmX8Re0N3O/giphy.gif">
+                    <div>
+                        <h4 class="font-black text-sm uppercase">Sklekovi</h4>
+                        <p class="text-[10px] text-gray-500 font-bold">+25 KCAL</p>
+                    </div>
+                </div>
+                <i class="fas fa-play-circle text-2xl"></i>
+            </div>
+
+            <div id="locked-ex" onclick="openEx('Čučnjevi', 30)" class="exercise-item locked">
+                <i id="lock-icon" class="fas fa-lock lock-icon"></i>
+                <div class="flex items-center space-x-4">
+                    <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHRneHdwcXdxeXF4eXF4eXF4eXF4eXF4eXF4eXF4eXF4eXF4ZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o7TKuylOmX8Re0N3O/giphy.gif">
+                    <div>
+                        <h4 class="font-black text-sm uppercase">Čučnjevi PRO</h4>
+                        <p class="text-[10px] text-gray-500 font-bold">+30 KCAL</p>
+                    </div>
+                </div>
+                <i class="fas fa-play-circle text-2xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <div id="workoutModal" class="fixed inset-0 bg-[#0d0f14] z-[999] hidden flex flex-col p-8">
+        <div class="flex justify-between items-center mb-10">
+            <button onclick="closeEx()" class="text-3xl text-gray-600"><i class="fas fa-times-circle"></i></button>
+            <h2 id="modalTitle" class="text-xl font-black orbitron text-[#42d1f5]">TRENING</h2>
+            <div class="w-10"></div>
+        </div>
+        
+        <div class="flex-1 flex flex-col items-center justify-center">
+            <div class="timer-circle" id="timerBar">
+                <span id="timerTxt" class="relative z-10 text-6xl font-black orbitron">45</span>
+            </div>
+        </div>
+
+        <button id="mainBtn" onclick="toggleTimer()" class="w-full bg-[#42d1f5] text-black py-6 rounded-3xl font-black text-2xl uppercase shadow-2xl active:scale-95 transition-all">START</button>
+    </div>
+
+    <script>
+        // MEMORIJA I LOGIKA
+        let stats = JSON.parse(localStorage.getItem('profit_v3')) || { count: 0, kcal: 0, unlocked: false };
+        let timer = null, seconds = 45, isRunning = false, currentKcal = 0;
+
+        function refreshApp() {
+            document.getElementById('ui-count').innerText = stats.count;
+            document.getElementById('ui-kcal').innerText = stats.kcal;
+            document.getElementById('ui-level').innerText = "LEVEL " + (Math.floor(stats.count / 5) + 1);
+            
+            if(stats.unlocked) {
+                document.getElementById('locked-ex').classList.remove('locked');
+                document.getElementById('lock-icon').style.display = 'none';
+                document.getElementById('locked-ex').style.pointerEvents = 'auto';
+            }
+            localStorage.setItem('profit_v3', JSON.stringify(stats));
+        }
+
+        function unlockPrompt() {
+            let code = prompt("Unesite aktivacioni kod za PRO vežbe:");
+            if(code === "DASHING2026") {
+                stats.unlocked = true;
+                alert("USPEŠNO! PRO vežbe su otključane. 🔥");
+                refreshApp();
+            } else {
+                alert("Pogrešan kod. Kupite Premium da dobijete kod.");
+            }
+        }
+
+        function openEx(name, kcal) {
+            document.getElementById('modalTitle').innerText = name.toUpperCase();
+            currentKcal = kcal; seconds = 45;
+            document.getElementById('timerTxt').innerText = "45";
+            document.getElementById('timerBar').style.setProperty('--p', '0deg');
+            document.getElementById('workoutModal').classList.remove('hidden');
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('mainBtn');
+            if(isRunning) {
+                clearInterval(timer); isRunning = false;
+                btn.innerText = "NASTAVI";
+            } else {
+                isRunning = true; btn.innerText = "PAUZA";
+                timer = setInterval(() => {
+                    seconds--;
+                    document.getElementById('timerTxt').innerText = seconds;
+                    let p = ((45 - seconds) / 45) * 360;
+                    document.getElementById('timerBar').style.setProperty('--p', p + 'deg');
+
+                    if(seconds <= 0) {
+                        clearInterval(timer);
+                        stats.count++; stats.kcal += currentKcal;
+                        refreshApp(); alert("BRAVO MAŠINO! 🔥"); closeEx();
+                    }
+                }, 1000);
+            }
+        }
+
+        function closeEx() {
+            document.getElementById('workoutModal').classList.add('hidden');
+            clearInterval(timer); isRunning = false;
+            document.getElementById('mainBtn').innerText = "START";
+        }
+
+        // START
+        refreshApp();
+    </script>
+</body>
+</html>
